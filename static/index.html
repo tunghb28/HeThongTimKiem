@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Tìm kiếm Tài liệu - Đại học Đại Nam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #21409a 0%, #f37321 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .search-section {
+            margin-bottom: 40px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #21409a;
+        }
+        
+        .search-type {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .search-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #21409a 0%, #f37321 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .search-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .filter-select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .upload-section {
+            border-top: 2px solid #f0f0f0;
+            padding-top: 30px;
+        }
+        
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 600px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .file-input {
+            padding: 10px;
+            border: 2px dashed #21409a;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .file-input:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .upload-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #21409a 0%, #f37321 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #21409a;
+        }
+        
+        .result-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .result-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .result-text {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .result-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .view-btn {
+            background: #21409a;
+            color: white;
+        }
+        
+        .view-btn:hover {
+            background: #1a3377;
+        }
+        
+        .download-btn {
+            background: #f37321;
+            color: white;
+        }
+        
+        .download-btn:hover {
+            background: #e0661a;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #21409a 0%, #f37321 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Hệ thống Tìm kiếm Tài liệu</h1>
+            <p>Đại học Đại Nam - OCR & Tìm kiếm Ngữ nghĩa</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Tìm kiếm -->
+            <div class="search-section">
+                <h2>🔎 Tìm kiếm Tài liệu</h2>
+                <form class="search-form" id="searchForm">
+                    <input type="text" class="search-input" id="searchQuery" placeholder="Nhập từ khóa hoặc câu hỏi...">
+                    <select class="search-type" id="searchType">
+                        <option value="both">Tìm kiếm kết hợp</option>
+                        <option value="keyword">Tìm kiếm từ khóa</option>
+                        <option value="semantic">Tìm kiếm ngữ nghĩa</option>
+                    </select>
+                    <button type="submit" class="search-btn">Tìm kiếm</button>
+                </form>
+                
+                <div class="filters">
+                    <select class="filter-select" id="yearFilter">
+                        <option value="">Tất cả năm</option>
+                    </select>
+                    <select class="filter-select" id="typeFilter">
+                        <option value="">Tất cả loại</option>
+                    </select>
+                    <select class="filter-select" id="deptFilter">
+                        <option value="">Tất cả phòng ban</option>
+                    </select>
+                </div>
+                
+                <div id="searchResults"></div>
+            </div>
+            
+            <!-- Upload -->
+            <div class="upload-section">
+                <h2>📤 Upload Tài liệu</h2>
+                <form class="upload-form" id="uploadForm">
+                    <div class="form-group">
+                        <label for="fileInput">Chọn file PDF:</label>
+                        <input type="file" id="fileInput" accept=".pdf" class="file-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="titleInput">Tiêu đề:</label>
+                        <input type="text" id="titleInput" placeholder="Nhập tiêu đề tài liệu..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="typeInput">Loại tài liệu:</label>
+                        <select id="typeInput" required>
+                            <option value="quyết định">Quyết định</option>
+                            <option value="thông báo">Thông báo</option>
+                            <option value="quy chế">Quy chế</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yearInput">Năm:</label>
+                        <input type="number" id="yearInput" min="2000" max="2030" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="monthInput">Tháng (tùy chọn):</label>
+                        <input type="number" id="monthInput" min="1" max="12">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="deptInput">Phòng ban (tùy chọn):</label>
+                        <input type="text" id="deptInput" placeholder="Ví dụ: Phòng Đào tạo">
+                    </div>
+                    
+                    <button type="submit" class="upload-btn">Upload & Xử lý</button>
+                </form>
+                
+                <div id="uploadResult"></div>
+            </div>
+            
+            <!-- Thống kê -->
+            <div class="stats" id="statsSection">
+                <!-- Sẽ được load bằng JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal để xem nội dung -->
+    <div id="contentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Nội dung tài liệu</h2>
+            <div id="modalContent" style="white-space: pre-wrap; line-height: 1.6; margin-top: 20px;"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Load filter options
+        async function loadFilterOptions() {
+            try {
+                const response = await fetch('/api/search/filters/options');
+                const data = await response.json();
+                
+                // Populate year filter
+                const yearFilter = document.getElementById('yearFilter');
+                data.years.forEach(year => {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = year;
+                    yearFilter.appendChild(option);
+                });
+                
+                // Populate type filter
+                const typeFilter = document.getElementById('typeFilter');
+                data.document_types.forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    typeFilter.appendChild(option);
+                });
+                
+                // Populate department filter
+                const deptFilter = document.getElementById('deptFilter');
+                data.departments.forEach(dept => {
+                    const option = document.createElement('option');
+                    option.value = dept;
+                    option.textContent = dept;
+                    deptFilter.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading filter options:', error);
+            }
+        }
+        
+        // Load stats
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/documents/stats/overview');
+                const data = await response.json();
+                
+                const statsSection = document.getElementById('statsSection');
+                statsSection.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${data.total_documents}</div>
+                        <div class="stat-label">Tài liệu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.total_size_mb} MB</div>
+                        <div class="stat-label">Dung lượng</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${data.vector_chunks}</div>
+                        <div class="stat-label">Chunks Vector</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Search function
+        async function performSearch(query, searchType, filters) {
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.innerHTML = '<div class="loading">Đang tìm kiếm...</div>';
+            
+            try {
+                const params = new URLSearchParams({
+                    q: query,
+                    search_type: searchType,
+                    limit: 20
+                });
+                
+                if (filters.year) params.append('year', filters.year);
+                if (filters.document_type) params.append('document_type', filters.document_type);
+                if (filters.department) params.append('department', filters.department);
+                
+                const response = await fetch(`/api/search/quick?${params}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    let html = `<h3>Kết quả tìm kiếm (${data.total_found} tài liệu):</h3>`;
+                    
+                    data.results.forEach(result => {
+                        html += `
+                            <div class="result-item">
+                                <div class="result-title">${result.title || 'Không có tiêu đề'}</div>
+                                <div class="result-meta">
+                                    <span>📅 ${result.year || 'N/A'}</span>
+                                    <span>📄 ${result.document_type || 'N/A'}</span>
+                                    <span>🏢 ${result.department || 'N/A'}</span>
+                                    <span>⭐ ${(result.combined_score || result.similarity_score || result.relevance_score || 0).toFixed(2)}</span>
+                                </div>
+                                <div class="result-text">
+                                    ${result.text ? result.text.substring(0, 300) + '...' : 'Không có nội dung'}
+                                </div>
+                                <div class="result-actions">
+                                    <button onclick="viewDocument(${result.id})" class="action-btn view-btn">👁️ Xem nội dung</button>
+                                    <button onclick="downloadDocument(${result.id})" class="action-btn download-btn">📥 Tải PDF</button>
+                                    <button onclick="deleteDocument(${result.id})" class="action-btn delete-btn">🗑️ Xóa</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                } else {
+                    resultsDiv.innerHTML = '<div class="error">Không tìm thấy kết quả nào.</div>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="error">Lỗi tìm kiếm: ${error.message}</div>`;
+            }
+        }
+        
+        // Upload function
+        async function uploadDocument(formData) {
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = '<div class="loading">Đang xử lý tài liệu...</div>';
+            
+            try {
+                const response = await fetch('/api/documents/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ Upload thành công!<br>
+                            ID: ${data.document_id}<br>
+                            Tiêu đề: ${data.title}<br>
+                            Số trang: ${data.page_count}<br>
+                            Kích thước: ${(data.file_size / 1024 / 1024).toFixed(2)} MB
+                        </div>
+                    `;
+                    
+                    // Reload stats
+                    await loadStats();
+                    
+                    // Clear form
+                    document.getElementById('uploadForm').reset();
+                } else {
+                    resultDiv.innerHTML = `<div class="error">Lỗi: ${data.detail}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Lỗi upload: ${error.message}</div>`;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const query = document.getElementById('searchQuery').value.trim();
+            const searchType = document.getElementById('searchType').value;
+            const filters = {
+                year: document.getElementById('yearFilter').value,
+                document_type: document.getElementById('typeFilter').value,
+                department: document.getElementById('deptFilter').value
+            };
+            
+            if (query) {
+                await performSearch(query, searchType, filters);
+            }
+        });
+        
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('file', document.getElementById('fileInput').files[0]);
+            formData.append('title', document.getElementById('titleInput').value);
+            formData.append('document_type', document.getElementById('typeInput').value);
+            formData.append('year', document.getElementById('yearInput').value);
+            
+            const month = document.getElementById('monthInput').value;
+            if (month) formData.append('month', month);
+            
+            const dept = document.getElementById('deptInput').value;
+            if (dept) formData.append('department', dept);
+            
+            await uploadDocument(formData);
+        });
+        
+        // Functions để xem và tải file
+        async function viewDocument(documentId) {
+            try {
+                const response = await fetch(`/api/documents/${documentId}/content`);
+                const data = await response.json();
+                
+                document.getElementById('modalTitle').textContent = data.title;
+                document.getElementById('modalContent').textContent = data.content;
+                document.getElementById('contentModal').style.display = 'block';
+            } catch (error) {
+                alert('Lỗi khi tải nội dung: ' + error.message);
+            }
+        }
+        
+        async function downloadDocument(documentId) {
+            try {
+                const response = await fetch(`/api/documents/${documentId}/download`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `document_${documentId}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    alert('Lỗi khi tải file');
+                }
+            } catch (error) {
+                alert('Lỗi khi tải file: ' + error.message);
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('contentModal').style.display = 'none';
+        }
+        
+        async function deleteDocument(documentId) {
+            if (!confirm('Bạn có chắc chắn muốn xóa tài liệu này?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/documents/${documentId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    alert('Xóa tài liệu thành công!');
+                    // Reload stats
+                    await loadStats();
+                    // Reload search results nếu có
+                    const searchQuery = document.getElementById('searchQuery').value;
+                    if (searchQuery.trim()) {
+                        await performSearch(searchQuery, document.getElementById('searchType').value, {
+                            year: document.getElementById('yearFilter').value,
+                            document_type: document.getElementById('typeFilter').value,
+                            department: document.getElementById('deptFilter').value
+                        });
+                    }
+                } else {
+                    const data = await response.json();
+                    alert('Lỗi khi xóa: ' + data.detail);
+                }
+            } catch (error) {
+                alert('Lỗi khi xóa tài liệu: ' + error.message);
+            }
+        }
+        
+        // Đóng modal khi click bên ngoài
+        window.onclick = function(event) {
+            const modal = document.getElementById('contentModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFilterOptions();
+            loadStats();
+        });
+    </script>
+</body>
+</html>
