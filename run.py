@@ -1,7 +1,3 @@
-#!/usr/bin/env python3
-"""
-Script chạy ứng dụng
-"""
 
 import uvicorn
 

@@ -27,6 +27,7 @@ env/
 ENV/
 env.bak/
 venv.bak/
+ .venv/
 
 # IDE
 .vscode/
@@ -44,18 +45,20 @@ venv.bak/
 ehthumbs.db
 Thumbs.db
 
+# Project specific
+uploads/
+exports/
+chroma_db/
+*.log
+*.tmp
+test_*.py
+test_*.docx
+test_*.txt
+
 # Database
 *.db
+*.sqlite
 *.sqlite3
-chroma_db/
-
-# Uploads
-uploads/
-*.pdf
-
-# Logs
-*.log
-logs/
 
 # Environment variables
 .env
@@ -69,21 +72,3 @@ logs/
 *.temp
 temp/
 tmp/
-
-# Model files (too large for git)
-*.bin
-*.pkl
-*.joblib
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pytest
-.pytest_cache/
-.coverage
-htmlcov/
-
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json

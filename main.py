@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from models.database import engine, Base
 from api.documents import router as documents_router
 from api.search import router as search_router
+from api.recommendations import router as recommendations_router
 from config import settings
 
 # Tạo database tables
@@ -44,6 +45,7 @@ app.add_middleware(
 # Include routers
 app.include_router(documents_router)
 app.include_router(search_router)
+app.include_router(recommendations_router)
 
 # Serve static files
 app.mount("/static", StaticFiles(directory="static"), name="static")

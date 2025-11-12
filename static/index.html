@@ -75,6 +75,91 @@
             border-color: #21409a;
         }
         
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .suggestion-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .suggestion-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .suggestion-title {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .suggestion-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .suggestion-reason {
+            background: #21409a;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+        
+        .trending-suggestions {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .trending-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #21409a;
+            margin-bottom: 8px;
+        }
+        
+        .trending-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .trending-tag {
+            background: linear-gradient(135deg, #21409a 0%, #f37321 100%);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .trending-tag:hover {
+            transform: scale(1.05);
+        }
+        
         .search-type {
             padding: 15px;
             border: 2px solid #e0e0e0;
@@ -235,6 +320,21 @@
             background: #e0661a;
         }
         
+        .word-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 0 5px;
+        }
+        
+        .word-btn:hover {
+            background: #2980b9;
+        }
+        
         .delete-btn {
             background: #e74c3c;
             color: white;
@@ -242,6 +342,63 @@
         
         .delete-btn:hover {
             background: #c0392b;
+        }
+        
+        .export-btn {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .export-btn:hover {
+            background: #229954;
+        }
+        
+        .download-option-btn {
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+        
+        .download-option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .download-option-btn small {
+            display: block;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+        
+        .admin-only {
+            display: none !important;
+        }
+        
+        .admin-mode .admin-only {
+            display: inline-block !important;
+        }
+        
+        .admin-toggle {
+            padding: 8px 16px;
+            background: #f37321;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .admin-toggle:hover {
+            background: #e0661a;
+            transform: scale(1.05);
+        }
+        
+        .admin-mode .admin-toggle {
+            background: #21409a;
+        }
+        
+        .admin-mode .admin-toggle:hover {
+            background: #1a3377;
         }
         
         .modal {
@@ -326,6 +483,7 @@
             opacity: 0.9;
         }
         
+        
         @media (max-width: 768px) {
             .search-form {
                 flex-direction: column;
@@ -346,6 +504,11 @@
         <div class="header">
             <h1>🔍 Hệ thống Tìm kiếm Tài liệu</h1>
             <p>Đại học Đại Nam - OCR & Tìm kiếm Ngữ nghĩa</p>
+            <div style="margin-top: 15px;">
+                <button id="adminToggle" class="admin-toggle" onclick="toggleAdminMode()">
+                    🔒 Chế độ người dùng
+                </button>
+            </div>
         </div>
         
         <div class="main-content">
@@ -353,7 +516,13 @@
             <div class="search-section">
                 <h2>🔎 Tìm kiếm Tài liệu</h2>
                 <form class="search-form" id="searchForm">
-                    <input type="text" class="search-input" id="searchQuery" placeholder="Nhập từ khóa hoặc câu hỏi...">
+                    <div style="position: relative; flex: 1; min-width: 300px;">
+                        <input type="text" class="search-input" id="searchQuery" placeholder="Nhập từ khóa hoặc câu hỏi..." 
+                               oninput="showSuggestions()" onfocus="showSuggestions()" onblur="hideSuggestions()">
+                        <div id="searchSuggestions" class="search-suggestions">
+                            <!-- Sẽ được load bằng JavaScript -->
+                        </div>
+                    </div>
                     <select class="search-type" id="searchType">
                         <option value="both">Tìm kiếm kết hợp</option>
                         <option value="keyword">Tìm kiếm từ khóa</option>
@@ -378,12 +547,12 @@
             </div>
             
             <!-- Upload -->
-            <div class="upload-section">
+            <div class="upload-section admin-only">
                 <h2>📤 Upload Tài liệu</h2>
                 <form class="upload-form" id="uploadForm">
                     <div class="form-group">
-                        <label for="fileInput">Chọn file PDF:</label>
-                        <input type="file" id="fileInput" accept=".pdf" class="file-input" required>
+                        <label for="fileInput">Chọn file (PDF/Word):</label>
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.doc" class="file-input" required>
                     </div>
                     
                     <div class="form-group">
@@ -425,6 +594,7 @@
             <div class="stats" id="statsSection">
                 <!-- Sẽ được load bằng JavaScript -->
             </div>
+            
         </div>
     </div>
     
@@ -434,6 +604,25 @@
             <span class="close" onclick="closeModal()">&times;</span>
             <h2 id="modalTitle">Nội dung tài liệu</h2>
             <div id="modalContent" style="white-space: pre-wrap; line-height: 1.6; margin-top: 20px;"></div>
+        </div>
+    </div>
+    
+    <!-- Modal để chọn loại file tải về -->
+    <div id="downloadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDownloadModal()">&times;</span>
+            <h2>📥 Chọn loại file tải về</h2>
+            <div style="margin-top: 20px; text-align: center;">
+                <p style="margin-bottom: 30px; color: #666;">Bạn muốn tải file gì?</p>
+                <div style="display: flex; gap: 20px; justify-content: center;">
+                    <button onclick="downloadOriginalFile()" class="download-option-btn" style="background: #f37321; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">
+                        📄 File gốc<br><small>(PDF/Word)</small>
+                    </button>
+                    <button onclick="downloadTextFile()" class="download-option-btn" style="background: #27ae60; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">
+                        📝 File Text<br><small>(.txt)</small>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
     
@@ -501,6 +690,109 @@
             }
         }
         
+        // Show search suggestions
+        async function showSuggestions() {
+            const suggestionsDiv = document.getElementById('searchSuggestions');
+            const query = document.getElementById('searchQuery').value.trim();
+            
+            if (query.length < 2) {
+                // Show trending topics when no query
+                await loadTrendingSuggestions();
+                suggestionsDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                // Load recommendations based on query
+                const response = await fetch(`/api/recommendations/?query=${encodeURIComponent(query)}&limit=5`);
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    displaySearchSuggestions(data.data, query);
+                    suggestionsDiv.style.display = 'block';
+                } else {
+                    // Show trending if no recommendations
+                    await loadTrendingSuggestions();
+                    suggestionsDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading suggestions:', error);
+                suggestionsDiv.style.display = 'none';
+            }
+        }
+        
+        // Hide search suggestions
+        function hideSuggestions() {
+            setTimeout(() => {
+                document.getElementById('searchSuggestions').style.display = 'none';
+            }, 200);
+        }
+        
+        // Display search suggestions
+        function displaySearchSuggestions(recommendations, query) {
+            const suggestionsDiv = document.getElementById('searchSuggestions');
+            
+            suggestionsDiv.innerHTML = recommendations.map(rec => `
+                <div class="suggestion-item" onclick="selectSuggestion('${rec.title}')">
+                    <div>
+                        <div class="suggestion-title">${rec.title}</div>
+                        <div class="suggestion-meta">${rec.document_type} • ${rec.year}</div>
+                    </div>
+                    <span class="suggestion-reason">${rec.reason}</span>
+                </div>
+            `).join('');
+        }
+        
+        // Load trending suggestions
+        async function loadTrendingSuggestions() {
+            try {
+                const response = await fetch('/api/recommendations/trending?limit=5');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    displayTrendingSuggestions(data.data);
+                } else {
+                    // Show general recommendations
+                    const recResponse = await fetch('/api/recommendations/?limit=5');
+                    const recData = await recResponse.json();
+                    if (recData.success) {
+                        displaySearchSuggestions(recData.data, '');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading trending suggestions:', error);
+            }
+        }
+        
+        // Display trending suggestions
+        function displayTrendingSuggestions(trending) {
+            const suggestionsDiv = document.getElementById('searchSuggestions');
+            
+            suggestionsDiv.innerHTML = `
+                <div class="trending-suggestions">
+                    <div class="trending-title">🔥 Chủ đề nổi bật</div>
+                    <div class="trending-tags">
+                        ${trending.map(topic => `
+                            <span class="trending-tag" onclick="selectSuggestion('${topic.keyword}')">
+                                ${topic.keyword}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Select suggestion
+        function selectSuggestion(text) {
+            document.getElementById('searchQuery').value = text;
+            document.getElementById('searchSuggestions').style.display = 'none';
+            performSearch(text, document.getElementById('searchType').value, {
+                year: document.getElementById('yearFilter').value,
+                document_type: document.getElementById('typeFilter').value,
+                department: document.getElementById('deptFilter').value
+            });
+        }
+        
         // Search function
         async function performSearch(query, searchType, filters) {
             const resultsDiv = document.getElementById('searchResults');
@@ -524,6 +816,7 @@
                     let html = `<h3>Kết quả tìm kiếm (${data.total_found} tài liệu):</h3>`;
                     
                     data.results.forEach(result => {
+                        console.log('Creating result HTML for:', result.id, result.title);
                         html += `
                             <div class="result-item">
                                 <div class="result-title">${result.title || 'Không có tiêu đề'}</div>
@@ -538,14 +831,24 @@
                                 </div>
                                 <div class="result-actions">
                                     <button onclick="viewDocument(${result.id})" class="action-btn view-btn">👁️ Xem nội dung</button>
-                                    <button onclick="downloadDocument(${result.id})" class="action-btn download-btn">📥 Tải PDF</button>
-                                    <button onclick="deleteDocument(${result.id})" class="action-btn delete-btn">🗑️ Xóa</button>
+                                    <button class="action-btn download-btn" data-doc-id="${result.id}">📥 Tải tài liệu</button>
+                                    <button onclick="exportToWord(${result.id})" class="action-btn word-btn">📄 Xuất Word</button>
+                                    <button onclick="deleteDocument(${result.id})" class="action-btn delete-btn admin-only">🗑️ Xóa</button>
                                 </div>
                             </div>
                         `;
                     });
                     
                     resultsDiv.innerHTML = html;
+                    
+                    // Add event listeners for download buttons
+                    document.querySelectorAll('.download-btn[data-doc-id]').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const docId = this.getAttribute('data-doc-id');
+                            console.log('Download button clicked for ID:', docId);
+                            showDownloadOptions(docId);
+                        });
+                    });
                 } else {
                     resultsDiv.innerHTML = '<div class="error">Không tìm thấy kết quả nào.</div>';
                 }
@@ -662,22 +965,175 @@
             }
         }
         
+        async function exportText(documentId) {
+            try {
+                console.log(`Đang xuất text cho tài liệu ID: ${documentId}`);
+                
+                const response = await fetch(`/api/documents/${documentId}/export-text`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    
+                    // Lấy tên file từ header hoặc tạo tên mặc định
+                    const contentDisposition = response.headers.get('content-disposition');
+                    let filename = `document_${documentId}.txt`;
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                        if (filenameMatch) {
+                            filename = filenameMatch[1];
+                        }
+                    }
+                    
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    console.log('Xuất text thành công');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Lỗi response:', errorText);
+                    
+                    let errorMessage = `Lỗi: ${response.status}`;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMessage += `: ${errorJson.detail}`;
+                    } catch {
+                        errorMessage += `: ${errorText}`;
+                    }
+                    alert(errorMessage);
+                }
+            } catch (error) {
+                console.error('Lỗi khi xuất text:', error);
+                alert(`Lỗi khi xuất text: ${error.message}`);
+            }
+        }
+        
+        // Export to Word function
+        async function exportToWord(documentId) {
+            try {
+                console.log(`Đang xuất Word cho tài liệu ID: ${documentId}`);
+                
+                const response = await fetch(`/api/documents/${documentId}/export-word`);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    
+                    // Lấy tên file từ header hoặc tạo tên mặc định
+                    const contentDisposition = response.headers.get('content-disposition');
+                    let filename = `document_${documentId}.docx`;
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                        if (filenameMatch) {
+                            filename = filenameMatch[1];
+                        }
+                    }
+                    
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    console.log('Xuất Word thành công');
+                    alert('Xuất file Word thành công!');
+                } else {
+                    const errorText = await response.text();
+                    let errorMessage = `Lỗi: ${response.status}`;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMessage += `: ${errorJson.detail}`;
+                    } catch {
+                        errorMessage += `: ${errorText}`;
+                    }
+                    alert(errorMessage);
+                }
+            } catch (error) {
+                console.error('Lỗi khi xuất Word:', error);
+                alert(`Lỗi khi xuất Word: ${error.message}`);
+            }
+        }
+        
         function closeModal() {
             document.getElementById('contentModal').style.display = 'none';
         }
         
+        // Download modal management
+        let currentDownloadId = null;
+        
+        function showDownloadOptions(documentId) {
+            console.log('showDownloadOptions called with ID:', documentId);
+            currentDownloadId = documentId;
+            document.getElementById('downloadModal').style.display = 'block';
+            console.log('currentDownloadId set to:', currentDownloadId);
+        }
+        
+        function closeDownloadModal() {
+            document.getElementById('downloadModal').style.display = 'none';
+            currentDownloadId = null;
+        }
+        
+        async function downloadOriginalFile() {
+            console.log('downloadOriginalFile called, currentDownloadId:', currentDownloadId);
+            if (!currentDownloadId) {
+                alert('Lỗi: Không tìm thấy ID tài liệu');
+                return;
+            }
+            
+            const docId = currentDownloadId; // Lưu ID trước khi đóng modal
+            console.log('Downloading original file for ID:', docId);
+            closeDownloadModal();
+            await downloadDocument(docId);
+        }
+        
+        async function downloadTextFile() {
+            console.log('downloadTextFile called, currentDownloadId:', currentDownloadId);
+            if (!currentDownloadId) {
+                alert('Lỗi: Không tìm thấy ID tài liệu');
+                return;
+            }
+            
+            const docId = currentDownloadId; // Lưu ID trước khi đóng modal
+            console.log('Downloading text file for ID:', docId);
+            closeDownloadModal();
+            await exportText(docId);
+        }
+        
         async function deleteDocument(documentId) {
+            // Check admin mode
+            if (!isAdminMode) {
+                alert('Chỉ admin mới có thể xóa tài liệu!');
+                return;
+            }
+            
             if (!confirm('Bạn có chắc chắn muốn xóa tài liệu này?')) {
                 return;
             }
             
             try {
+                console.log(`Đang xóa tài liệu ID: ${documentId}`);
+                
                 const response = await fetch(`/api/documents/${documentId}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
                 });
                 
+                console.log(`Response status: ${response.status}`);
+                
                 if (response.ok) {
+                    const result = await response.json();
+                    console.log('Xóa thành công:', result);
                     alert('Xóa tài liệu thành công!');
+                    
                     // Reload stats
                     await loadStats();
                     // Reload search results nếu có
@@ -690,24 +1146,82 @@
                         });
                     }
                 } else {
-                    const data = await response.json();
-                    alert('Lỗi khi xóa: ' + data.detail);
+                    const errorText = await response.text();
+                    console.error('Lỗi response:', errorText);
+                    
+                    let errorMessage = `Lỗi: ${response.status}`;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMessage += `: ${errorJson.detail}`;
+                    } catch {
+                        errorMessage += `: ${errorText}`;
+                    }
+                    alert(errorMessage);
                 }
             } catch (error) {
-                alert('Lỗi khi xóa tài liệu: ' + error.message);
+                console.error('Lỗi khi xóa tài liệu:', error);
+                alert(`Lỗi khi xóa tài liệu: ${error.message}`);
             }
         }
         
         // Đóng modal khi click bên ngoài
         window.onclick = function(event) {
-            const modal = document.getElementById('contentModal');
-            if (event.target == modal) {
-                modal.style.display = 'none';
+            const contentModal = document.getElementById('contentModal');
+            const downloadModal = document.getElementById('downloadModal');
+            
+            if (event.target == contentModal) {
+                contentModal.style.display = 'none';
+            }
+            if (event.target == downloadModal) {
+                downloadModal.style.display = 'none';
+                currentDownloadId = null;
+            }
+        }
+        
+        // Admin mode management
+        let isAdminMode = false;
+        
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const body = document.body;
+            const adminToggle = document.getElementById('adminToggle');
+            
+            console.log('Toggling admin mode:', isAdminMode);
+            
+            if (isAdminMode) {
+                body.classList.add('admin-mode');
+                adminToggle.textContent = '👑 Chế độ Admin';
+                adminToggle.style.background = '#21409a';
+            } else {
+                body.classList.remove('admin-mode');
+                adminToggle.textContent = '🔒 Chế độ người dùng';
+                adminToggle.style.background = '#f37321';
+            }
+            
+            // Save admin mode to localStorage
+            localStorage.setItem('adminMode', isAdminMode);
+            
+            // Debug: Check admin-only elements
+            const adminElements = document.querySelectorAll('.admin-only');
+            console.log('Admin elements found:', adminElements.length);
+            adminElements.forEach((el, index) => {
+                console.log(`Admin element ${index}:`, el.style.display, el.offsetParent !== null);
+            });
+        }
+        
+        function checkAdminMode() {
+            const savedMode = localStorage.getItem('adminMode');
+            if (savedMode === 'true') {
+                isAdminMode = true;
+                document.body.classList.add('admin-mode');
+                document.getElementById('adminToggle').textContent = '👑 Chế độ Admin';
+                document.getElementById('adminToggle').style.background = '#21409a';
             }
         }
         
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
+            checkAdminMode();
             loadFilterOptions();
             loadStats();
         });

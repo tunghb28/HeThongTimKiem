@@ -11,6 +11,7 @@ alembic==1.12.1
 pytesseract==0.3.10
 Pillow==10.1.0
 pdf2image==1.16.3
+opencv-python==4.8.1.78  # Optional: Cải thiện xử lý ảnh cho tài liệu scan
 
 # AI/ML for semantic search
 sentence-transformers==2.2.2
@@ -23,6 +24,8 @@ chromadb==0.4.15
 # File processing
 python-multipart==0.0.6
 aiofiles==23.2.1
+python-docx==1.1.0
+PyMuPDF==1.23.8
 
 # Vietnamese text processing
 underthesea==6.7.0
